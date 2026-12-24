@@ -118,7 +118,7 @@ function csCounts() {
 }
 function csShell(page, content) {
   const c = csCounts();
-  const item = (id, icon, label, n) => `<a href="#/cs/${id}" class="${page === id ? 'active' : ''}">${icon}<span>${label}</span>${n !== undefined ? `<span class="count">${n}</span>` : ''}</a>`;
+  const item = (id, icon, label, n) => `<a href="#/cs/${id}" class="${page === id ? 'active' : ''}${n !== undefined ? ' has-count' : ''}">${icon}<span>${label}</span>${n !== undefined ? `<span class="count">${n}</span>` : ''}</a>`;
   return `<div class="shell">
     <aside class="sidebar">
       <div class="brand"><img src="icons/logo.png" alt=""><b>IT Support Akademi<br>Garuda</b></div>
@@ -405,7 +405,7 @@ function itShell(body) {
   const n = myTickets().length;
   if (lay === 'sidebar') {
     return `<div class="shell"><aside class="sidebar"><div class="brand"><img src="icons/logo.png" alt=""><b>IT Support Akademi<br>Garuda</b></div>
-      <nav class="nav"><a href="#/it/tiket" class="active">${I.clip}<span>Tiket Saya</span><span class="count">${n}</span></a></nav>
+      <nav class="nav"><a href="#/it/tiket" class="active has-count">${I.clip}<span>Tiket Saya</span><span class="count">${n}</span></a></nav>
       <div class="side-foot"><button data-a="logout" title="Ganti akun"><b>${esc(session.name)}</b><span>Staff IT</span></button></div></aside>
       <main class="main">${body}</main></div>`;
   }
