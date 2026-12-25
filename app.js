@@ -196,7 +196,7 @@ function inboxDetail(m) {
       <span class="lb">Kategori Keluhan:</span>
       <div class="dd"><button class="cat-btn" data-a="dd" data-v="cat" ${m.replied ? '' : 'disabled'}>${m.replied && m.category ? esc(m.category) : 'Pilih kategori keluhan...'} ${I.down}</button>${catMenu}</div>
       <span class="sp"></span>
-      ${m.replied ? btnSL + btnBT : btnBT + btnSL}
+      ${btnSL + btnBT}
     </div>${m.replied ? '' : '<div class="hint">Kategori dan tindak lanjut tersedia setelah Anda membalas.</div>'}</div>`;
   const canClose = m.status === 'await' && m.pelaporReplied;
   const reply = `<div class="reply"><label class="label" for="reply">Balasan</label>
