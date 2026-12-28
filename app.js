@@ -248,7 +248,7 @@ function ageChipCS(t) {
   return `<span class="chip-sq blue">${lbl}</span>`;
 }
 function statusCS(t) {
-  if (t.status === 'staff_done') return `<div class="stack"><span class="chip-sq green">Selesai by staff IT</span><span class="chip-sq purple">${I.clock} Menunggu konfirmasi CS</span></div>`;
+  if (t.status === 'staff_done') return `<div class="stack"><span class="chip-sq staff-done">Selesai by staff IT</span><span class="chip-sq purple">${I.clock} Menunggu konfirmasi CS</span></div>`;
   if (t.status === 'client_done') return '<span class="chip-sq green-client">✓ Selesai by client</span>';
   if (t.status === 'assigned') return '<span class="chip-sq blue">Sudah di-assign</span>';
   return '<span class="chip-sq amber">Sedang dikerjakan</span>';
@@ -279,7 +279,7 @@ function drawerHTML() {
   const catFull = t.catFull || t.cat;
   const ageTag = t.status === 'client_done' ? '<span class="chip-sq fill">Selesai</span>' : t.status === 'staff_done' ? `<span class="chip-sq fill">${t.age} hari kerja</span>` : ageChipCS(t);
   const tags = t.status === 'staff_done'
-    ? `<div style="display:flex;gap:8px;margin-top:8px"><span class="chip-sq green">Selesai by staff IT</span>${ageTag}</div><div style="margin-top:8px"><span class="chip-sq purple">${I.clock} Menunggu konfirmasi CS</span></div>`
+    ? `<div style="display:flex;gap:8px;margin-top:8px"><span class="chip-sq staff-done">Selesai by staff IT</span>${ageTag}</div><div style="margin-top:8px"><span class="chip-sq purple">${I.clock} Menunggu konfirmasi CS</span></div>`
     : `<div style="display:flex;gap:8px;margin-top:8px">${statusCS(t)}${ageTag}</div>`;
   const hist = t.history.map((h, i) => `<div class="tl ${i === t.history.length - 1 ? 'cur' : ''}"><div class="h"><span class="chip-sq fill" style="font-weight:500">${esc(h.tag)}</span>${esc(h.date)}</div><p>${esc(h.text)}</p></div>`).join('');
   const foot = t.status === 'staff_done' ? `<button class="btn btn-outline btn-lg" data-a="closeDrawer">Tutup</button><button class="btn btn-primary btn-lg" data-a="openHubungi">Hubungi Pelapor</button>`
@@ -373,7 +373,7 @@ function csOverlays() {
   if (md.type === 'hubungi') {
     const t = S.cs.monitor.find((x) => x.code === md.code);
     const text = `Yth. ${t.pelapor}, tiket ${t.code} telah diselesaikan oleh tim IT. Mohon cek dan konfirmasi apakah masalah sudah teratasi.`;
-    h += modal(`<div><h3>Hubungi Pelapor</h3><p style="font-size:13px">${t.code} · ${esc(t.pelapor)} · ${esc(t.kontak.split(' • ')[0])}</p><div style="display:flex;gap:8px;margin-top:10px"><span class="chip-sq green">Selesai by staff IT</span><span class="chip-sq purple">${I.clock} Menunggu konfirmasi CS</span></div></div>`,
+    h += modal(`<div><h3>Hubungi Pelapor</h3><p style="font-size:13px">${t.code} · ${esc(t.pelapor)} · ${esc(t.kontak.split(' • ')[0])}</p><div style="display:flex;gap:8px;margin-top:10px"><span class="chip-sq staff-done">Selesai by staff IT</span><span class="chip-sq purple">${I.clock} Menunggu konfirmasi CS</span></div></div>`,
       `<label class="label" for="hbMsg" style="font-size:14px">Pesan untuk Pelapor</label><textarea id="hbMsg" class="textarea" rows="3">${esc(md.text || text)}</textarea>`,
       `<button class="btn btn-outline btn-lg" data-a="openRoom" ${t.contacted ? '' : 'disabled'}>Buka Room Chat</button><button class="btn btn-primary btn-lg" data-a="sendHubungi">${I.send} Kirim Pesan</button>`, 640);
   }
@@ -395,7 +395,7 @@ function staffLoad(name) {
 }
 
 /* ================= Staff IT ================= */
-const IT_STATUS = { assigned: ['Sudah di-assign', 'b-blue', 'Sudah di-assign'], progress: ['Sedang dikerjakan', 'b-amber', 'Sedang dikerjakan'], staff_done: ['Selesai by Staff IT', 'b-green', 'Selesai by Staff IT'], client_done: ['Selesai by Client', 'b-green-client', 'Selesai by Client'] };
+const IT_STATUS = { assigned: ['Sudah di-assign', 'b-blue', 'Sudah di-assign'], progress: ['Sedang dikerjakan', 'b-amber', 'Sedang dikerjakan'], staff_done: ['Selesai by Staff IT', 'b-staff-done', 'Selesai by Staff IT'], client_done: ['Selesai by Client', 'b-green-client', 'Selesai by Client'] };
 function myTickets() { return S.cs.monitor.filter((t) => t.staff === session.name || t.prevStaff === session.name); }
 function isOwner(t) { return t.staff === session.name; }
 function itAge(t) { const g = ageGroup(t); const cls = g === 'Perlu Perhatian' ? 'b-red' : g === 'Baru' ? 'b-blue' : 'b-gray'; return `<span class="badge ${cls}">${g} (${t.age} hari)</span>`; }
