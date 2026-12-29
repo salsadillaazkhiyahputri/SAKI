@@ -1,6 +1,6 @@
 /* Data awal (seed) — satu sumber data terpadu untuk Customer Service dan Staff IT */
 window.SEED = () => ({
-  version: 5,
+  version: 6,
   categories: [
     'Jaringan & Infrastruktur',
     'Sistem Informasi & Aplikasi',
@@ -46,6 +46,14 @@ window.SEED = () => ({
           { from: 'CS', t: '14:18', text: 'Baik, Pak Budi. Keluhan Bapak kami terima dan akan kami teruskan ke tim jaringan.' },
           { from: 'CS', t: '14:25', text: 'Yth. Budi Santoso, keluhan Anda telah dicatat dengan kode tiket TKT-2026-007. Tim IT akan segera menangani.' },
         ],
+      },
+      {
+        id: 'm12', name: 'Dewi Anggraini (Mahasiswa Farmasi)', short: 'Dewi Anggraini', phone: '0858-1212-3434', email: 'dewi.a@student.garuda.ac.id',
+        time: 'Hari ini, 11:35', box: 'aktif', status: 'unread', category: null, replied: false, ticket: null,
+        preview: 'Kendala autentikasi 2FA/SSO tidak menerima kode OTP saat login portal...',
+        complaint: 'Kendala autentikasi 2FA/SSO, saya tidak menerima kode OTP saat mencoba login ke portal mahasiswa.',
+        confirmReply: 'Kode OTP sudah masuk dan saya berhasil login, terima kasih.',
+        thread: [{ from: 'Pelapor', t: '11:35', text: 'Kak, saya mengalami kendala autentikasi 2FA/SSO. Kode OTP tidak masuk saat saya login ke portal mahasiswa.' }],
       },
       {
         id: 'm6', name: 'Rina Oktaviani (Mahasiswa Hukum)', short: 'Rina Oktaviani', phone: '0856-2233-4455', email: 'rina.o@student.garuda.ac.id',
@@ -97,14 +105,6 @@ window.SEED = () => ({
         complaint: 'Komputer laboratorium Fisika Dasar rusak dan sering mati sendiri secara tiba-tiba saat digunakan praktikum mahasiswa.',
         confirmReply: 'Komputer lab sudah normal kembali, terima kasih tim IT.',
         thread: [{ from: 'Pelapor', t: '11:10', text: 'Selamat siang tim IT. Tiga unit komputer di Lab Fisika Dasar sering mati sendiri saat dipakai praktikum. Mohon pengecekan fisik.' }],
-      },
-      {
-        id: 'm12', name: 'Dewi Anggraini (Mahasiswa Farmasi)', short: 'Dewi Anggraini', phone: '0858-1212-3434', email: 'dewi.a@student.garuda.ac.id',
-        time: 'Hari ini, 11:35', box: 'aktif', status: 'unread', category: 'Akun & Akses', replied: false, ticket: null,
-        preview: 'Kendala autentikasi 2FA/SSO tidak menerima kode OTP saat login portal...',
-        complaint: 'Kendala autentikasi 2FA/SSO, saya tidak menerima kode OTP saat mencoba login ke portal mahasiswa.',
-        confirmReply: 'Kode OTP sudah masuk dan saya berhasil login, terima kasih.',
-        thread: [{ from: 'Pelapor', t: '11:35', text: 'Kak, saya mengalami kendala autentikasi 2FA/SSO. Kode OTP tidak masuk saat saya login ke portal mahasiswa.' }],
       },
       {
         id: 'm13', name: 'Hendra Gunawan (Staf BAAK)', short: 'Hendra Gunawan', phone: '0813-9090-8080', email: 'hendra.g@garuda.ac.id',

@@ -511,7 +511,11 @@ const A = {
   sendReply() {
     const ta = $('#reply'); const text = ta.value.trim(); if (!text) { ta.focus(); return; }
     const m = curMsg(); m.thread.push({ from: 'CS', t: nowHM(), text });
-    if (!m.replied) { m.replied = true; if (m.status === 'unread') m.status = 'read'; }
+    if (!m.replied) {
+      m.replied = true;
+      m.category = null;
+      if (m.status === 'unread') m.status = 'read';
+    }
     save(); render();
   },
   openSL() { ui.modal = { type: 'SL', text: '', q: '' }; render(); },
