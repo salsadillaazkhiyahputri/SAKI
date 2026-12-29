@@ -202,7 +202,7 @@ function inboxDetail(m) {
   const reply = `<div class="reply"><label class="label" for="reply">Balasan</label>
     <textarea id="reply" class="textarea" rows="${m.status === 'await' && m.pelaporReplied ? 1 : 3}" placeholder="${m.replied ? 'Tulis balasan untuk pelapor...' : 'Tulis balasan awal untuk pelapor agar kategori dan tindak lanjut aktif...'}"></textarea>
     <div class="reply-actions">
-      ${m.ticket ? '' : `<button class="btn btn-lg ${canClose ? 'btn-primary' : ''}" data-a="closeByClient" ${canClose ? '' : 'disabled'}>Selesai by client</button>`}
+      <button class="btn btn-lg ${canClose ? 'btn-primary' : ''}" data-a="closeByClient" ${canClose ? '' : 'disabled'}>Selesai by client</button>
       <button class="btn btn-primary btn-lg" data-a="sendReply">Kirim Balasan</button>
     </div></div>`;
   return head + actbar + thread + reply;
@@ -377,12 +377,6 @@ function csOverlays() {
       `<label class="label" for="hbMsg" style="font-size:14px">Pesan untuk Pelapor</label><textarea id="hbMsg" class="textarea" rows="3">${esc(md.text || text)}</textarea>`,
       `<button class="btn btn-outline btn-lg" data-a="openRoom" ${t.contacted ? '' : 'disabled'}>Buka Room Chat</button><button class="btn btn-primary btn-lg" data-a="sendHubungi">${I.send} Kirim Pesan</button>`, 640);
   }
-  if (md.type === 'room') {
-    const t = S.cs.monitor.find((x) => x.code === md.code);
-    h += modal(`<div><h3>Room Chat Pelapor</h3><p>${t.code} · ${esc(t.pelapor)}</p></div>`,
-      `<div class="thread" style="padding:0">${(t.chat || []).map(bubble).join('')}${t.pelaporReplied ? '' : '<div style="font-size:13px;color:var(--muted)">Menunggu balasan pelapor...</div>'}</div>`,
-      `<button class="btn btn-outline btn-lg" data-a="closeModal">Tutup</button><button class="btn btn-primary btn-lg" data-a="confirmClient" ${t.pelaporReplied ? '' : 'disabled'}>Tandai Selesai by client</button>`, 640);
-  }
   return h;
 }
 function modal(head, body, foot, w = 576, footCls = '') {
@@ -392,6 +386,21 @@ function modal(head, body, foot, w = 576, footCls = '') {
 }
 function staffLoad(name) {
   return S.cs.monitor.filter((t) => t.staff === name && (t.status === 'assigned' || t.status === 'progress')).length;
+}
+function inboxMessageForTicket(t) {
+  let m = S.cs.messages.find((x) => x.ticket === t.code);
+  if (!m) {
+    const [phone, email] = (t.kontak || '').split(' • ');
+    m = {
+      id: `ticket-${t.code}`, name: t.pelapor, short: t.pelapor, phone: phone || '', email: email || '',
+      time: `Hari ini, ${nowHM()}`, box: 'aktif', status: 'read', category: t.cat, replied: true,
+      ticket: t.code, preview: t.isi, complaint: t.isi, confirmReply: 'Sudah normal kembali, terima kasih tim IT.',
+      thread: [{ from: 'Pelapor', t: nowHM(), text: t.isi }, ...(t.chat || [])],
+    };
+    S.cs.messages.unshift(m);
+  }
+  t.chat = m.thread;
+  return m;
 }
 
 /* ================= Staff IT ================= */
@@ -516,6 +525,8 @@ const A = {
       m.category = null;
       if (m.status === 'unread') m.status = 'read';
     }
+    const ticket = S.cs.monitor.find((x) => x.code === m.ticket);
+    if (ticket) ticket.chat = m.thread;
     save(); render();
   },
   openSL() { ui.modal = { type: 'SL', text: '', q: '' }; render(); },
@@ -531,8 +542,15 @@ const A = {
       if (session?.role === 'cs' && route()[1] === 'inbox') render(); }, 2500);
   },
   closeByClient() {
-    const m = curMsg(); m.box = 'done'; m.status = 'done'; m.time = 'Hari ini, ' + nowHM();
+    const m = curMsg();
+    if (m.status !== 'await' || !m.pelaporReplied) return;
+    m.box = 'done'; m.status = 'done'; m.time = 'Hari ini, ' + nowHM();
     m.thread.forEach((b) => delete b.chip);
+    const ticket = S.cs.monitor.find((t) => t.code === m.ticket);
+    if (ticket && ticket.status !== 'client_done') {
+      ticket.status = 'client_done';
+      ticket.history.push({ tag: 'Konfirmasi Pelapor', date: nowFull(), text: 'Pelapor mengonfirmasi selesai via Inbox Keluhan. Status menjadi Selesai by client.' });
+    }
     ui.inboxTab = 'done'; save(); render(); toast('Keluhan ditandai selesai', 'tr', 'outline');
   },
   openBT() {
@@ -575,18 +593,24 @@ const A = {
   openHubungi() { ui.modal = { type: 'hubungi', code: ui.drawer }; ui.drawer = null; render(); },
   sendHubungi() {
     const t = S.cs.monitor.find((x) => x.code === ui.modal.code); const text = $('#hbMsg').value.trim(); if (!text) return;
-    const tm = nowHM(); t.contacted = true; t.chat = [{ from: 'CS', t: tm, text }]; t.pelaporReplied = false; ui.modal.text = text; save(); render();
+    const tm = nowHM(), m = inboxMessageForTicket(t);
+    m.box = 'aktif'; m.status = 'await'; m.pelaporReplied = false; m.replied = true; m.category = t.cat;
+    m.thread.push({ from: 'CS', t: tm, text });
+    t.contacted = true; t.pelaporReplied = false; ui.modal.text = text; save(); render();
     toast('Pesan terkirim, tunggu balasan pelapor', 'tc');
     const code = t.code;
     setTimeout(() => { const x = S.cs.monitor.find((y) => y.code === code); if (!x || x.pelaporReplied) return;
-      x.chat.push({ from: 'Pelapor', t: addMin(tm, 3), text: 'Sudah normal kembali, terima kasih tim IT.' }); x.pelaporReplied = true; save();
+      const inboxMsg = S.cs.messages.find((y) => y.ticket === code);
+      if (!inboxMsg) return;
+      inboxMsg.thread.push({ from: 'Pelapor', t: addMin(tm, 3), text: 'Sudah normal kembali, terima kasih tim IT.' });
+      x.chat = inboxMsg.thread; x.pelaporReplied = true; inboxMsg.pelaporReplied = true; save();
       if (ui.modal && ui.modal.code === code) render(); }, 3000);
   },
-  openRoom() { ui.modal = { type: 'room', code: ui.modal.code }; render(); },
-  confirmClient() {
-    const t = S.cs.monitor.find((x) => x.code === ui.modal.code); t.status = 'client_done';
-    t.history.push({ tag: 'Konfirmasi Pelapor', date: nowFull(), text: 'Pelapor mengonfirmasi selesai via CS. Status menjadi Selesai by client.' });
-    ui.modal = null; save(); render(); toast(`${t.code} ditandai Selesai by client`);
+  openRoom() {
+    const t = S.cs.monitor.find((x) => x.code === ui.modal.code);
+    const m = inboxMessageForTicket(t);
+    ui.modal = null; ui.drawer = null; ui.dd = null; ui.inboxTab = 'aktif'; ui.inboxSel = m.id;
+    save(); go('cs/inbox'); render();
   },
 
   /* solusi */
